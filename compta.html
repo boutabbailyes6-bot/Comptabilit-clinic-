@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f172a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Compta Dentaire"/>
+<link rel="manifest" href="manifest-compta.json"/>
+<title>💼 Comptabilité Cabinet Dentaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0a0f1e;
+  --bg2:      #0f1729;
+  --card:     #131d35;
+  --card2:    #1a2847;
+  --border:   #1e3060;
+  --accent:   #3b82f6;
+  --accent2:  #1d4ed8;
+  --emerald:  #10b981;
+  --rose:     #f43f5e;
+  --amber:    #f59e0b;
+  --violet:   #8b5cf6;
+  --cyan:     #06b6d4;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --radius:   18px;
+  --r-sm:     10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── BACKGROUND MESH ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(59,130,246,0.07) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 100%,rgba(139,92,246,0.06) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ── */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,15,30,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:14px 18px;
+  display:flex;align-items:center;gap:14px;
+}
+.logo{
+  width:46px;height:46px;
+  background:linear-gradient(135deg,var(--accent),var(--violet));
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+  box-shadow:0 4px 20px rgba(59,130,246,0.35);
+}
+.header h1{font-size:17px;font-weight:800;color:#fff;}
+.header p{font-size:11px;color:var(--muted);}
+.header-right{margin-left:auto;display:flex;gap:8px;}
+.btn-install{
+  background:var(--amber);color:#000;border:none;
+  padding:8px 13px;border-radius:9px;
+  font-size:12px;font-weight:800;cursor:pointer;display:none;
+}
+.month-badge{
+  background:var(--card2);border:1px solid var(--border);
+  padding:7px 12px;border-radius:9px;
+  font-size:12px;font-weight:700;color:var(--accent);
+  cursor:pointer;white-space:nowrap;
+}
+
+/* ── NAV ── */
+.nav{
+  display:flex;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;scrollbar-width:none;position:sticky;top:74px;z-index:99;
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{
+  flex:1;min-width:65px;padding:11px 6px;
+  border:none;background:transparent;
+  color:var(--muted);font-family:'Outfit',sans-serif;
+  font-size:10px;font-weight:700;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  border-bottom:3px solid transparent;transition:all .2s;text-transform:uppercase;letter-spacing:.3px;
+}
+.nav-btn .ico{font-size:18px;}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ── PAGES ── */
+.page{display:none;padding:16px;animation:fadeIn .25s ease;position:relative;z-index:1;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION TITLE ── */
+.sec-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:13px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+  margin:20px 0 12px;display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── BILAN CARDS ── */
+.bilan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
+.bilan-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  position:relative;overflow:hidden;
+}
+.bilan-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.bilan-card.green::before{background:linear-gradient(90deg,var(--emerald),#059669);}
+.bilan-card.red::before{background:linear-gradient(90deg,var(--rose),#be123c);}
+.bilan-card.blue::before{background:linear-gradient(90deg,var(--accent),var(--violet));}
+.bilan-card.amber::before{background:linear-gradient(90deg,var(--amber),#d97706);}
+.bilan-card .bc-icon{font-size:24px;margin-bottom:6px;}
+.bilan-card .bc-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;}
+.bilan-card .bc-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.bilan-card.green .bc-val{color:var(--emerald);}
+.bilan-card.red .bc-val{color:var(--rose);}
+.bilan-card.blue .bc-val{color:var(--accent);}
+.bilan-card.amber .bc-val{color:var(--amber);}
+
+/* ── SOLDE BANNER ── */
+.solde-banner{
+  border-radius:var(--radius);padding:18px 20px;
+  display:flex;align-items:center;gap:14px;margin-bottom:16px;
+  position:relative;overflow:hidden;
+}
+.solde-banner.positive{
+  background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(16,185,129,.05));
+  border:1px solid rgba(16,185,129,.25);
+}
+.solde-banner.negative{
+  background:linear-gradient(135deg,rgba(244,63,94,.15),rgba(244,63,94,.05));
+  border:1px solid rgba(244,63,94,.25);
+}
+.solde-banner .sb-icon{font-size:36px;}
+.solde-banner .sb-val{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;}
+.solde-banner.positive .sb-val{color:var(--emerald);}
+.solde-banner.negative .sb-val{color:var(--rose);}
+.solde-banner .sb-lbl{font-size:12px;color:var(--muted);}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;}
+.progress-bar-bg{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+.progress-bar-fill.green{background:linear-gradient(90deg,var(--emerald),#059669);}
+.progress-bar-fill.red{background:linear-gradient(90deg,var(--rose),#be123c);}
+
+/* ── FORM ── */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{
+  background:var(--bg2);border:1.5px solid var(--border);
+  border-radius:var(--r-sm);padding:11px 13px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  outline:none;transition:border-color .2s;width:100%;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);}
+.fg select option{background:var(--card);}
+.fg textarea{resize:vertical;min-height:70px;}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:10px;margin-top:14px;}
+.btn{
+  flex:1;padding:13px;border:none;border-radius:13px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(.95);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.btn-emerald{background:linear-gradient(135deg,var(--emerald),#059669);color:#fff;}
+.btn-rose{background:linear-gradient(135deg,var(--rose),#be123c);color:#fff;}
+.btn-amber{background:linear-gradient(135deg,var(--amber),#d97706);color:#000;}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px;flex:none;}
+
+/* ── TRANSACTION LIST ── */
+.tx-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;
+  margin-bottom:9px;display:flex;align-items:center;gap:13px;
+  cursor:pointer;transition:all .2s;
+}
+.tx-card:active{transform:scale(.98);}
+.tx-card.income{border-left:4px solid var(--emerald);}
+.tx-card.expense{border-left:4px solid var(--rose);}
+.tx-ico{font-size:26px;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-desc{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-cat{font-size:11px;color:var(--muted);margin-top:2px;}
+.tx-date{font-size:10px;color:var(--muted);}
+.tx-amount{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;flex-shrink:0;}
+.tx-amount.income{color:var(--emerald);}
+.tx-amount.expense{color:var(--rose);}
+
+/* ── CATEGORY CHIPS ── */
+.cat-filter{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.cat-filter::-webkit-scrollbar{display:none;}
+.cat-chip{
+  flex-shrink:0;padding:7px 14px;border-radius:20px;
+  font-size:12px;font-weight:700;cursor:pointer;border:none;
+  background:var(--card2);color:var(--muted);
+  border:1px solid var(--border);transition:all .2s;
+}
+.cat-chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ── CHART BAR (simple) ── */
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+.chart-title{font-size:13px;font-weight:700;margin-bottom:14px;}
+.bars{display:flex;align-items:flex-end;gap:6px;height:100px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .4s;}
+.bar-lbl{font-size:9px;color:var(--muted);}
+.bar-val{font-size:9px;font-weight:700;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.75);z-index:200;
+  align-items:flex-end;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--card2);border-radius:24px 24px 0 0;
+  padding:22px 18px 30px;width:100%;max-width:600px;
+  max-height:88vh;overflow-y:auto;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;margin-bottom:16px;}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .e-ico{font-size:48px;margin-bottom:10px;}
+.empty p{font-size:13px;}
+
+/* ── SEARCH ── */
+.search-bar{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:13px;padding:12px 16px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  width:100%;outline:none;margin-bottom:14px;
+}
+.search-bar:focus{border-color:var(--accent);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:var(--card2);color:#fff;
+  padding:11px 22px;border-radius:50px;
+  font-size:13px;font-weight:700;z-index:999;
+  opacity:0;transition:opacity .3s;white-space:nowrap;
+  border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+.toast.show{opacity:1;}
+
+/* ── MONTH PICKER ── */
+.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.month-item{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:11px 6px;text-align:center;
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.month-item:active{transform:scale(.95);}
+.month-item.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.year-row{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:6px;}
+.year-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 14px;font-size:16px;cursor:pointer;}
+.year-val{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;}
+
+/* ── EDIT INLINE ── */
+.edit-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.edit-row span{flex:1;font-size:14px;}
+.edit-row .edit-btn{background:none;border:none;color:var(--accent);font-size:16px;cursor:pointer;padding:4px;}
+
+@media(min-width:600px){.bilan-grid{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">💼</div>
+  <div>
+    <h1>Comptabilité Dentaire</h1>
+    <p>Alhani Cabinet — Gestion Financière</p>
+  </div>
+  <div class="header-right">
+    <div class="month-badge" id="currentMonthBadge" onclick="openModal('modal-month')">📅 Chargement...</div>
+    <button class="btn-install" id="btnInstall">📲</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('dashboard')"><span class="ico">📊</span>Bilan</button>
+  <button class="nav-btn" onclick="showPage('recettes')"><span class="ico">💵</span>Recettes</button>
+  <button class="nav-btn" onclick="showPage('depenses')"><span class="ico">💸</span>Dépenses</button>
+  <button class="nav-btn" onclick="showPage('add')"><span class="ico">➕</span>Saisir</button>
+  <button class="nav-btn" onclick="showPage('historique')"><span class="ico">📋</span>Historique</button>
+</nav>
+
+<!-- ══════════════════════════════ PAGE DASHBOARD ══════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+
+  <div class="sec-title">📊 Bilan du mois</div>
+
+  <div class="bilan-grid">
+    <div class="bilan-card green">
+      <div class="bc-icon">💵</div>
+      <div class="bc-val" id="d-recettes">0</div>
+      <div class="bc-lbl">Recettes (DA)</div>
+    </div>
+    <div class="bilan-card red">
+      <div class="bc-icon">💸</div>
+      <div class="bc-val" id="d-depenses">0</div>
+      <div class="bc-lbl">Dépenses (DA)</div>
+    </div>
+    <div class="bilan-card blue">
+      <div class="bc-icon">👥</div>
+      <div class="bc-val" id="d-patients">0</div>
+      <div class="bc-lbl">Patients (DA)</div>
+    </div>
+    <div class="bilan-card amber">
+      <div class="bc-icon">💊</div>
+      <div class="bc-val" id="d-medicaments">0</div>
+      <div class="bc-lbl">Médicaments (DA)</div>
+    </div>
+  </div>
+
+  <div class="solde-banner positive" id="solde-banner">
+    <div class="sb-icon">💰</div>
+    <div>
+      <div class="sb-val" id="d-solde">0 DA</div>
+      <div class="sb-lbl">Solde net du mois</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span style="color:var(--emerald);font-weight:700;">💵 Recettes</span>
+      <span style="color:var(--rose);font-weight:700;">Dépenses 💸</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill green" id="progress-rec" style="width:50%;"></div>
+    </div>
+    <div style="margin-top:6px;">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill red" id="progress-dep" style="width:50%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">📈 Répartition dépenses</div>
+  <div id="dep-repartition"></div>
+
+  <div class="sec-title">🕐 Dernières transactions</div>
+  <div id="d-recentes"></div>
+</div>
+
+<!-- ══════════════════════════════ PAGE RECETTES ══════════════════════════════ -->
+<div class="page" id="page-recettes">
+  <div class="sec-title">💵 Recettes du mois</div>
+  <div class="bilan-grid" style="grid-template-columns:1fr 1fr;">
+    <div class="bilan-card green">
+      <div class="bc-icon">🏥</div>
+      <div class="bc-val" id="r-patients">0</div>
+      <div class="bc-lbl">Patients</div>
+    </div>
+    <div class="bilan-card blue">
+      <div class="bc-icon">➕</div>
+      <div class="bc-val" id="r-autres">0</div>
+      <div class="bc-lbl">Autres</div>
+    </div>
+  </div>
+  <div id="recettes-list"></div>
+</div>
+
+<!-- ══════════════════════════════ PAGE DÉPENSES ══════════════════════════════ -->
+<div class="page" id="page-depenses">
+  <div class="sec-title">💸 Dépenses du mois</div>
+  <div class="cat-filter" id="dep-filter">
+    <button class="cat-chip active" onclick="filterDep('all',this)">Tout</button>
+    <button class="cat-chip" onclick="filterDep('medicaments',this)">💊 Médicaments</button>
+    <button class="cat-chip" onclick="filterDep('materiel',this)">🔧 Matériel</button>
+    <button class="cat-chip" onclick="filterDep('salaires',this)">👩‍⚕️ Salaires</button>
+    <button class="cat-chip" onclick="filterDep('loyer',this)">🏠 Loyer</button>
+    <button class="cat-chip" onclick="filterDep('electricite',this)">⚡ Électricité</button>
+    <button class="cat-chip" onclick="filterDep('autre',this)">📦 Autre</button>
+  </div>
+  <div id="depenses-list"></div>
+</div>
+
+<!-- ══════════════════════════════ PAGE SAISIR ══════════════════════════════ -->
+<div class="page" id="page-add">
+
+  <div class="sec-title">💵 Saisir une Recette</div>
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="fg full">
+        <label>TYPE DE RECETTE</label>
+        <select id="a-rec-type" onchange="recTypeChange()">
+          <option value="patients">👥 Recette Patients (total journée)</option>
+          <option value="autre">➕ Autre recette</option>
+        </select>
+      </div>
+      <div class="fg full" id="a-rec-desc-wrap" style="display:none;">
+        <label>DESCRIPTION</label>
+        <input type="text" id="a-rec-desc" placeholder="Description de la recette..."/>
+      </div>
+      <div class="fg">
+        <label>MONTANT (DA)</label>
+        <input type="number" id="a-rec-montant" placeholder="0"/>
+      </div>
+      <div class="fg">
+        <label>DATE</label>
+        <input type="date" id="a-rec-date"/>
+      </div>
+      <div class="fg full">
+        <label>NOTE (optionnel)</label>
+        <input type="text" id="a-rec-note" placeholder="Remarque..."/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-emerald" onclick="addRecette()">✅ Enregistrer Recette</button>
+    </div>
+  </div>
+
+  <div class="sec-title">💸 Saisir une Dépense</div>
+  <div class="form-card">
+    <div class="form-grid">
+      <div class="fg full">
+        <label>CATÉGORIE</label>
+        <select id="a-dep-cat">
+          <option value="medicaments">💊 Médicaments / Produits</option>
+          <option value="materiel">🔧 Matériel dentaire</option>
+          <option value="salaires">👩‍⚕️ Salaires / Personnel</option>
+          <option value="loyer">🏠 Loyer / Charges</option>
+          <option value="electricite">⚡ Électricité / Eau</option>
+          <option value="entretien">🧹 Entretien / Nettoyage</option>
+          <option value="formation">📚 Formation / Congrès</option>
+          <option value="autre">📦 Autre dépense</option>
+        </select>
+      </div>
+      <div class="fg full">
+        <label>DESCRIPTION *</label>
+        <input type="text" id="a-dep-desc" placeholder="Ex: Achat anesthésie lidocaïne..."/>
+      </div>
+      <div class="fg">
+        <label>MONTANT (DA)</label>
+        <input type="number" id="a-dep-montant" placeholder="0"/>
+      </div>
+      <div class="fg">
+        <label>DATE</label>
+        <input type="date" id="a-dep-date"/>
+      </div>
+      <div class="fg full">
+        <label>FOURNISSEUR / NOTE</label>
+        <input type="text" id="a-dep-note" placeholder="Nom fournisseur, facture..."/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-rose" onclick="addDepense()">✅ Enregistrer Dépense</button>
+    </div>
+  </div>
+  <br/>
+</div>
+
+<!-- ══════════════════════════════ PAGE HISTORIQUE ══════════════════════════════ -->
+<div class="page" id="page-historique">
+  <div class="sec-title">📋 Historique complet</div>
+  <input class="search-bar" type="text" placeholder="🔍 Rechercher..." id="hist-search" oninput="renderHistorique()"/>
+  <div class="cat-filter">
+    <button class="cat-chip active" onclick="filterHist('all',this)">Tout</button>
+    <button class="cat-chip" onclick="filterHist('recette',this)">💵 Recettes</button>
+    <button class="cat-chip" onclick="filterHist('depense',this)">💸 Dépenses</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- ══════════════════════════════ MODAL MONTH ══════════════════════════════ -->
+<div class="modal-overlay" id="modal-month" onclick="closeModal('modal-month')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📅 Sélectionner la période</div>
+    <div class="year-row">
+      <button class="year-btn" onclick="changeYear(-1)">◀</button>
+      <div class="year-val" id="year-display">2025</div>
+      <button class="year-btn" onclick="changeYear(1)">▶</button>
+    </div>
+    <div class="month-grid" id="month-grid"></div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-month')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ MODAL EDIT ══════════════════════════════ -->
+<div class="modal-overlay" id="modal-edit" onclick="closeModal('modal-edit')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="edit-modal-title">Modifier</div>
+    <div class="fg" style="margin-bottom:12px;">
+      <label>DESCRIPTION</label>
+      <input type="text" id="edit-desc"/>
+    </div>
+    <div class="fg" style="margin-bottom:12px;">
+      <label>MONTANT (DA)</label>
+      <input type="number" id="edit-montant"/>
+    </div>
+    <div class="fg" style="margin-bottom:12px;">
+      <label>DATE</label>
+      <input type="date" id="edit-date"/>
+    </div>
+    <div class="fg" style="margin-bottom:12px;">
+      <label>NOTE</label>
+      <input type="text" id="edit-note"/>
+    </div>
+    <div class="fg" id="edit-cat-wrap" style="margin-bottom:12px;display:none;">
+      <label>CATÉGORIE</label>
+      <select id="edit-cat">
+        <option value="medicaments">💊 Médicaments / Produits</option>
+        <option value="materiel">🔧 Matériel dentaire</option>
+        <option value="salaires">👩‍⚕️ Salaires / Personnel</option>
+        <option value="loyer">🏠 Loyer / Charges</option>
+        <option value="electricite">⚡ Électricité / Eau</option>
+        <option value="entretien">🧹 Entretien / Nettoyage</option>
+        <option value="formation">📚 Formation / Congrès</option>
+        <option value="autre">📦 Autre dépense</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveEdit()">💾 Enregistrer</button>
+      <button class="btn btn-rose" onclick="deleteEntry()">🗑 Supprimer</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit')">✖ Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const CAT_ICONS = {patients:'👥',autre:'➕',medicaments:'💊',materiel:'🔧',salaires:'👩‍⚕️',loyer:'🏠',electricite:'⚡',entretien:'🧹',formation:'📚'};
+const CAT_LABELS = {patients:'Patients',autre:'Autre recette',medicaments:'Médicaments',materiel:'Matériel dentaire',salaires:'Salaires',loyer:'Loyer / Charges',electricite:'Électricité / Eau',entretien:'Entretien',formation:'Formation'};
+
+let data = JSON.parse(localStorage.getItem('compta_data') || '[]');
+let now = new Date();
+let currentYear = now.getFullYear();
+let currentMonth = now.getMonth(); // 0-based
+let depFilter = 'all';
+let histFilter = 'all';
+let editIndex = -1;
+
+function saveData(){ localStorage.setItem('compta_data', JSON.stringify(data)); }
+function fmt(n){ return Math.round(n).toLocaleString('fr-DZ'); }
+
+// ═══════════════════════════════════════
+// MONTH FILTER
+// ═══════════════════════════════════════
+function getMonthData(){
+  return data.filter(d => {
+    const dt = new Date(d.date);
+    return dt.getFullYear() === currentYear && dt.getMonth() === currentMonth;
+  });
+}
+
+function updateMonthBadge(){
+  document.getElementById('currentMonthBadge').textContent = `📅 ${MONTHS_FR[currentMonth]} ${currentYear}`;
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const pages = ['dashboard','recettes','depenses','add','historique'];
+  document.querySelectorAll('.nav-btn')[pages.indexOf(id)].classList.add('active');
+  const renders = {dashboard:renderDashboard,recettes:renderRecettes,depenses:renderDepenses,historique:renderHistorique};
+  if(renders[id]) renders[id]();
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard(){
+  const md = getMonthData();
+  const recettes = md.filter(d => d.type === 'recette');
+  const depenses = md.filter(d => d.type === 'depense');
+
+  const totalRec = recettes.reduce((s,d) => s + d.montant, 0);
+  const totalDep = depenses.reduce((s,d) => s + d.montant, 0);
+  const totalPat = recettes.filter(d => d.categorie === 'patients').reduce((s,d) => s + d.montant, 0);
+  const totalMed = depenses.filter(d => d.categorie === 'medicaments').reduce((s,d) => s + d.montant, 0);
+  const solde = totalRec - totalDep;
+
+  document.getElementById('d-recettes').textContent = fmt(totalRec);
+  document.getElementById('d-depenses').textContent = fmt(totalDep);
+  document.getElementById('d-patients').textContent = fmt(totalPat);
+  document.getElementById('d-medicaments').textContent = fmt(totalMed);
+  document.getElementById('d-solde').textContent = (solde >= 0 ? '+' : '') + fmt(solde) + ' DA';
+
+  const banner = document.getElementById('solde-banner');
+  banner.className = 'solde-banner ' + (solde >= 0 ? 'positive' : 'negative');
+
+  const total = totalRec + totalDep || 1;
+  document.getElementById('progress-rec').style.width = Math.min(100,(totalRec/total*100)) + '%';
+  document.getElementById('progress-dep').style.width = Math.min(100,(totalDep/total*100)) + '%';
+
+  // Répartition dépenses
+  const cats = {};
+  depenses.forEach(d => { cats[d.categorie] = (cats[d.categorie] || 0) + d.montant; });
+  const sorted = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+  const repEl = document.getElementById('dep-repartition');
+  if(!sorted.length){ repEl.innerHTML='<div class="empty"><div class="e-ico">📊</div><p>Aucune dépense ce mois</p></div>'; }
+  else {
+    repEl.innerHTML = sorted.map(([cat,val]) => {
+      const pct = totalDep ? Math.round(val/totalDep*100) : 0;
+      return `<div class="progress-wrap" style="margin-bottom:8px;">
+        <div class="progress-label">
+          <span>${CAT_ICONS[cat]||'📦'} ${CAT_LABELS[cat]||cat}</span>
+          <span style="color:var(--rose);font-weight:700;">${fmt(val)} DA · ${pct}%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill red" style="width:${pct}%;"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Recentes
+  const recent = [...md].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,5);
+  const recEl = document.getElementById('d-recentes');
+  if(!recent.length){ recEl.innerHTML='<div class="empty"><div class="e-ico">💫</div><p>Aucune transaction</p></div>'; return; }
+  recEl.innerHTML = recent.map(d => txCard(d)).join('');
+}
+
+// ═══════════════════════════════════════
+// RECETTES
+// ═══════════════════════════════════════
+function renderRecettes(){
+  const md = getMonthData().filter(d => d.type === 'recette');
+  const totalPat = md.filter(d => d.categorie === 'patients').reduce((s,d) => s+d.montant, 0);
+  const totalOther = md.filter(d => d.categorie !== 'patients').reduce((s,d) => s+d.montant, 0);
+  document.getElementById('r-patients').textContent = fmt(totalPat);
+  document.getElementById('r-autres').textContent = fmt(totalOther);
+  const el = document.getElementById('recettes-list');
+  if(!md.length){ el.innerHTML='<div class="empty"><div class="e-ico">💵</div><p>Aucune recette ce mois</p></div>'; return; }
+  el.innerHTML = [...md].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(d => txCard(d)).join('');
+}
+
+// ═══════════════════════════════════════
+// DÉPENSES
+// ═══════════════════════════════════════
+function renderDepenses(){
+  let md = getMonthData().filter(d => d.type === 'depense');
+  if(depFilter !== 'all') md = md.filter(d => d.categorie === depFilter);
+  const el = document.getElementById('depenses-list');
+  if(!md.length){ el.innerHTML='<div class="empty"><div class="e-ico">💸</div><p>Aucune dépense</p></div>'; return; }
+  el.innerHTML = [...md].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(d => txCard(d)).join('');
+}
+
+function filterDep(cat, btn){
+  depFilter = cat;
+  document.querySelectorAll('#dep-filter .cat-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDepenses();
+}
+
+// ═══════════════════════════════════════
+// HISTORIQUE
+// ═══════════════════════════════════════
+function renderHistorique(){
+  const q = (document.getElementById('hist-search')?.value || '').toLowerCase();
+  let all = [...data].sort((a,b) => new Date(b.date)-new Date(a.date));
+  if(histFilter === 'recette') all = all.filter(d => d.type === 'recette');
+  if(histFilter === 'depense') all = all.filter(d => d.type === 'depense');
+  if(q) all = all.filter(d => (d.description||'').toLowerCase().includes(q) || (d.note||'').toLowerCase().includes(q));
+  const el = document.getElementById('hist-list');
+  if(!all.length){ el.innerHTML='<div class="empty"><div class="e-ico">📋</div><p>Aucune transaction</p></div>'; return; }
+  el.innerHTML = all.map(d => txCard(d)).join('');
+}
+
+function filterHist(type, btn){
+  histFilter = type;
+  document.querySelectorAll('#page-historique .cat-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistorique();
+}
+
+// ═══════════════════════════════════════
+// TX CARD HTML
+// ═══════════════════════════════════════
+function txCard(d){
+  const isRec = d.type === 'recette';
+  const idx = data.indexOf(d);
+  const dateStr = new Date(d.date).toLocaleDateString('fr-DZ',{day:'2-digit',month:'short',year:'numeric'});
+  return `<div class="tx-card ${isRec?'income':'expense'}" onclick="openEdit(${idx})">
+    <div class="tx-ico">${CAT_ICONS[d.categorie]||'📦'}</div>
+    <div class="tx-info">
+      <div class="tx-desc">${d.description}</div>
+      <div class="tx-cat">${CAT_LABELS[d.categorie]||d.categorie}${d.note?' · '+d.note:''}</div>
+      <div class="tx-date">📅 ${dateStr}</div>
+    </div>
+    <div class="tx-amount ${isRec?'income':'expense'}">${isRec?'+':'-'}${fmt(d.montant)} DA</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// ADD RECETTE
+// ═══════════════════════════════════════
+function recTypeChange(){
+  const t = document.getElementById('a-rec-type').value;
+  document.getElementById('a-rec-desc-wrap').style.display = t === 'autre' ? 'block' : 'none';
+}
+
+function addRecette(){
+  const type = document.getElementById('a-rec-type').value;
+  const montant = parseFloat(document.getElementById('a-rec-montant').value)||0;
+  const date = document.getElementById('a-rec-date').value;
+  if(!montant){ showToast('❌ Montant obligatoire !'); return; }
+  if(!date){ showToast('❌ Date obligatoire !'); return; }
+  const desc = type === 'patients' ? 'Recette patients' : (document.getElementById('a-rec-desc').value.trim() || 'Autre recette');
+  data.push({ type:'recette', categorie:type, description:desc, montant, date, note:document.getElementById('a-rec-note').value.trim() });
+  saveData();
+  ['a-rec-montant','a-rec-date','a-rec-note','a-rec-desc'].forEach(id => document.getElementById(id).value='');
+  showToast(`✅ Recette de ${fmt(montant)} DA enregistrée !`);
+}
+
+// ═══════════════════════════════════════
+// ADD DÉPENSE
+// ═══════════════════════════════════════
+function addDepense(){
+  const cat = document.getElementById('a-dep-cat').value;
+  const desc = document.getElementById('a-dep-desc').value.trim();
+  const montant = parseFloat(document.getElementById('a-dep-montant').value)||0;
+  const date = document.getElementById('a-dep-date').value;
+  if(!desc){ showToast('❌ Description obligatoire !'); return; }
+  if(!montant){ showToast('❌ Montant obligatoire !'); return; }
+  if(!date){ showToast('❌ Date obligatoire !'); return; }
+  data.push({ type:'depense', categorie:cat, description:desc, montant, date, note:document.getElementById('a-dep-note').value.trim() });
+  saveData();
+  ['a-dep-desc','a-dep-montant','a-dep-date','a-dep-note'].forEach(id => document.getElementById(id).value='');
+  showToast(`✅ Dépense de ${fmt(montant)} DA enregistrée !`);
+}
+
+// ═══════════════════════════════════════
+// EDIT / DELETE
+// ═══════════════════════════════════════
+function openEdit(idx){
+  editIndex = idx;
+  const d = data[idx];
+  document.getElementById('edit-modal-title').textContent = (d.type==='recette'?'✏ Modifier Recette':'✏ Modifier Dépense');
+  document.getElementById('edit-desc').value = d.description;
+  document.getElementById('edit-montant').value = d.montant;
+  document.getElementById('edit-date').value = d.date;
+  document.getElementById('edit-note').value = d.note||'';
+  const catWrap = document.getElementById('edit-cat-wrap');
+  if(d.type === 'depense'){
+    catWrap.style.display = 'flex';
+    document.getElementById('edit-cat').value = d.categorie;
+  } else {
+    catWrap.style.display = 'none';
+  }
+  openModal('modal-edit');
+}
+
+function saveEdit(){
+  if(editIndex < 0) return;
+  const d = data[editIndex];
+  d.description = document.getElementById('edit-desc').value.trim() || d.description;
+  d.montant = parseFloat(document.getElementById('edit-montant').value)||d.montant;
+  d.date = document.getElementById('edit-date').value || d.date;
+  d.note = document.getElementById('edit-note').value.trim();
+  if(d.type === 'depense') d.categorie = document.getElementById('edit-cat').value;
+  saveData();
+  closeModal('modal-edit');
+  showToast('✅ Modifié avec succès !');
+  renderCurrentPage();
+}
+
+function deleteEntry(){
+  if(editIndex < 0) return;
+  const d = data[editIndex];
+  if(!confirm(`Supprimer "${d.description}" ?`)) return;
+  data.splice(editIndex, 1);
+  saveData();
+  closeModal('modal-edit');
+  showToast('🗑 Supprimé !');
+  renderCurrentPage();
+}
+
+function renderCurrentPage(){
+  const active = document.querySelector('.page.active')?.id.replace('page-','');
+  const renders = {dashboard:renderDashboard,recettes:renderRecettes,depenses:renderDepenses,historique:renderHistorique};
+  if(renders[active]) renders[active]();
+}
+
+// ═══════════════════════════════════════
+// MONTH PICKER
+// ═══════════════════════════════════════
+let tempYear = currentYear;
+
+function changeYear(dir){
+  tempYear += dir;
+  document.getElementById('year-display').textContent = tempYear;
+  renderMonthGrid();
+}
+
+function renderMonthGrid(){
+  const grid = document.getElementById('month-grid');
+  grid.innerHTML = MONTHS_FR.map((m,i) => {
+    const isActive = i === currentMonth && tempYear === currentYear;
+    return `<div class="month-item ${isActive?'active':''}" onclick="selectMonth(${i})">${m}</div>`;
+  }).join('');
+}
+
+function selectMonth(m){
+  currentMonth = m;
+  currentYear = tempYear;
+  updateMonthBadge();
+  closeModal('modal-month');
+  renderCurrentPage();
+}
+
+function openMonthModal(){
+  tempYear = currentYear;
+  document.getElementById('year-display').textContent = tempYear;
+  renderMonthGrid();
+  openModal('modal-month');
+}
+
+// ═══════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ═══════════════════════════════════════
+// PWA
+// ═══════════════════════════════════════
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('btnInstall').style.display = 'block';
+});
+document.getElementById('btnInstall').addEventListener('click', async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome} = await deferredPrompt.userChoice;
+  if(outcome==='accepted') showToast('🎉 Application installée !');
+  deferredPrompt = null;
+  document.getElementById('btnInstall').style.display = 'none';
+});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw-compta.js').catch(()=>{});
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+// Set default dates
+document.getElementById('a-rec-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('a-dep-date').value = new Date().toISOString().split('T')[0];
+updateMonthBadge();
+renderDashboard();
+</script>
+</body>
+</html>
